@@ -49,7 +49,7 @@ Custom error messages can be defined inline or via JSON maps:
 
 #### Inline Custom Messages
 
-Append a custom error message after a second colon (`:`):
+Append a custom error message after the rule. For a rule without an argument (`required`, `email`, `numeric`, `alpha`, `alphanumeric`, `url`), put it after the first colon. For a rule that takes an argument (`min`, `max`, `same`), put it after a second colon:
 
 ```html
 <input

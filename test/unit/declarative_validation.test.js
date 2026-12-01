@@ -19,8 +19,25 @@ function testRuleParsing() {
 
   const rules2 = parseValidationRules('required:Field is mandatory|same:password');
   assert.strictEqual(rules2.length, 2);
-  assert.deepStrictEqual(rules2[0], { name: 'required', arg: 'Field is mandatory', customMsg: null });
+  assert.deepStrictEqual(rules2[0], { name: 'required', arg: null, customMsg: 'Field is mandatory' });
   assert.deepStrictEqual(rules2[1], { name: 'same', arg: 'password', customMsg: null });
+
+  // Argument-less rules take the text after their colon as the custom message (#2158)
+  const rules3 = parseValidationRules(
+    'required:Password is mandatory|min:8:Must be at least 8 characters|email:Please enter a real address|numeric:Digits only: 0-9|url:Needs a URL',
+  );
+  assert.deepStrictEqual(rules3, [
+    { name: 'required', arg: null, customMsg: 'Password is mandatory' },
+    { name: 'min', arg: '8', customMsg: 'Must be at least 8 characters' },
+    { name: 'email', arg: null, customMsg: 'Please enter a real address' },
+    { name: 'numeric', arg: null, customMsg: 'Digits only: 0-9' },
+    { name: 'url', arg: null, customMsg: 'Needs a URL' },
+  ]);
+  assert.deepStrictEqual(validateValue('', rules3), ['Password is mandatory']);
+  assert.deepStrictEqual(validateValue('nope', parseValidationRules('email:Please enter a real address')), [
+    'Please enter a real address',
+  ]);
+  assert.deepStrictEqual(parseValidationRules('pattern:^a:b$'), [{ name: 'pattern', arg: '^a:b$', customMsg: null }]);
 
   console.log('  ✅ Validation rule parsing tests passed!');
 }
